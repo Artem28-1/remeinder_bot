@@ -1,20 +1,13 @@
 import json
-# import os
 
-
-
-
-file_with_tasks = "tasks.json"
 def main():
-
-    
     tasks = Tasks()
     while True:    
         # os.system('cls' if os.name == 'nt' else 'clear')
         
         print_menu()
 
-        given_task = input("Input a number 1 to 5: ").strip()
+        given_task = input("Input a number 1 to 6: ").strip()
 
         match given_task:
             case "1":
@@ -31,6 +24,9 @@ def main():
             case "4":
                 tasks.display_tasks()
             case "5":
+                tasks.display_tasks()
+                change_content(tasks)
+            case "6":
                 break
 
 def print_menu():
@@ -39,6 +35,7 @@ def print_menu():
         "Rename task",
         "Delete task",
         "Display all tasks",
+        "Change content",   
         "Stop the program",
     ]
     
@@ -96,10 +93,32 @@ def create_task(tasks):
             break
 
 
+def change_content(tasks):
+    new_content = False
     
+    
+    while True:
+        task_name = get_input("Content of which file you would like to change ? ")
+        if task_name:
+            new_content = get_input("What shall be new content of the task? ")
+            
+        if task_name and new_content:
+            try:
+                tasks.change_content(task_name, new_content)
+                break
+            except KeyError:
+                print("Unable to find the task")
+                answer = input("Would you like to try again(yes/no)?").strip().casefold().capitalize()
+                if answer == "Yes":
+                    pass
+                else:
+                    break
+        else:
+            break
+
+
 
 def rename_task(tasks):
-    
     previous_name = get_input("Name of the task you would like to rename: ")
     if not previous_name:  
         print("Task renaming is cancelled.")
@@ -119,7 +138,6 @@ def rename_task(tasks):
                         print("Successfully cancelled.")
                         break
                 
-        
 
 class Tasks:
     file_with_tasks = "tasks.json"
@@ -128,33 +146,34 @@ class Tasks:
         try:
             with open(self.file_with_tasks, "r") as f:
                 data = json.load(f)
-                self.information = data["information"]
-                self.tasks = data["tasks"]
+                information = data["information"]
+                tasks = data["tasks"]
                 if not isinstance(data, dict): 
-                    self.tasks = {}
-                    self.information = {"longest_name" : 5,
+                    tasks = {}
+                    information = {"longest_name" : 5,
                                  "longest_content": 5,
                                  "amount_of_tasks": 0}
         except (FileNotFoundError, json.JSONDecodeError, KeyError):
-            self.tasks = {}
-            self.information = {"longest_name" : 5,
+            tasks = {}
+            information = {"longest_name" : 5,
                             "longest_content": 5,
                             "amount_of_tasks": 0}
 
-        self.data = {"information": self.information,
-                    "tasks": self.tasks,}
+        self.data = {"information": information,
+                    "tasks": tasks,}
 
     
-    def create_task(self, name, content):
-        self.tasks[name] = content
-        self.information["amount_of_tasks"] += 1
+    def create_task(self, name, content, are_more_tasks = True):
+        self.data["tasks"][name] = content
+        if are_more_tasks:
+            self.data["information"]["amount_of_tasks"] += 1
         self.update_data()
         
         self.save()
     
     def delete_task(self, task_to_delete):
    
-        if len(self.data["tasks"]) == self.data['information']['longest_content']:
+        if len(self.data["tasks"][task_to_delete]) == self.data['information']['longest_content']:
             self.data['information']['longest_content'] = 0
         
         if len(task_to_delete) == self.data['information']['longest_name']:
@@ -162,27 +181,33 @@ class Tasks:
         
         del self.data['tasks'][task_to_delete]
         
-        self.information["amount_of_tasks"] -= 1
+        self.data["information"]["amount_of_tasks"] -= 1
         self.update_data()
         self.save()
   
     
     def rename_task (self, previous_name, new_name):
         content = self.tasks.pop(previous_name)
-        self.create_task(new_name, content)
-        self.update_data()   
+        self.create_task(new_name, content, are_more_tasks = False)
+        self.update_data()  
+         
+
+    def change_content(self, name, new_content):
+        self.data["tasks"][name] = new_content
+        self.update_data()
+        self.save()
 
 
     def update_data(self):
-        for name, content in self.tasks.items():
+        for name, content in self.data["tasks"].items():
             length = len(name)
             
-            if length> self.information["longest_name"]:
+            if length> self.data["information"]["longest_name"]:
                 self.data["information"]["longest_name"] = length
             
             length = len(content)
 
-            if length > self.information["longest_content"]:
+            if length > self.data["information"]["longest_content"]:
                 self.data["information"]["longest_content"] = length
     
     
@@ -192,9 +217,9 @@ class Tasks:
         print("-" * (name_length + content_length + 5))
 
         
-        for name, content in self.tasks.items():
-            print(f"{name:<{name_length}}| {content:>{content_length}}")
-        print("-" * (name_length + content_length + 5))
+        for name, content in self.data["tasks"].items():
+            print(f"{name:<{name_length}}  | {content:>{content_length}}")
+            print("-" * (name_length + content_length + 5))
     
     
     def save(self):        
