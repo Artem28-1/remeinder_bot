@@ -1,4 +1,7 @@
 import json
+import check_date 
+
+
 
 def main():
     tasks = Tasks()
@@ -57,9 +60,19 @@ def delete_task(tasks):
         else:
             break
 
+def get_deadline():
+    while True: 
+        deadline = get_input("What is the date untill the task should be done? ")
+        if deadline:
+            if check_date.check_date(deadline):
+                return(deadline)       
+        else:
+            break
+            
 
 
-def get_input(prompt):
+
+def get_input(prompt:str):
     while True:
 
         user_input = input(prompt).strip().casefold().capitalize()
@@ -149,12 +162,12 @@ class Tasks:
                 information = data["information"]
                 tasks = data["tasks"]
                 if not isinstance(data, dict): 
-                    tasks = {}
+                    tasks = []
                     information = {"longest_name" : 5,
                                  "longest_content": 5,
                                  "amount_of_tasks": 0}
         except (FileNotFoundError, json.JSONDecodeError, KeyError):
-            tasks = {}
+            tasks = []
             information = {"longest_name" : 5,
                             "longest_content": 5,
                             "amount_of_tasks": 0}
@@ -163,16 +176,17 @@ class Tasks:
                     "tasks": tasks,}
 
     
-    def create_task(self, name, content, are_more_tasks = True):
-        self.data["tasks"][name] = content
-        if are_more_tasks:
+    def create_task(self, name, content, deadline, are_new_tasks = True):
+        task_dict = {""}
+        
+        self.data["tasks"].append()
+        if are_new_tasks:
             self.data["information"]["amount_of_tasks"] += 1
         self.update_data()
         
         self.save()
     
     def delete_task(self, task_to_delete):
-   
         if len(self.data["tasks"][task_to_delete]) == self.data['information']['longest_content']:
             self.data['information']['longest_content'] = 0
         
@@ -228,5 +242,6 @@ class Tasks:
             print("File successfuly saved.")
 
 
-if __name__ == "__main__":
-    main()
+# if __name__ == "__main__":
+#     main()
+print(get_deadline())

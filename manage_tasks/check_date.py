@@ -1,24 +1,22 @@
 from datetime import datetime
 
-
-
-def check_date(date_str, format=("%Y-%m-%d")):
+def check_date(date_str, format=("%d.%m.%Y")):
     try:
-        task_date = datetime.strptime(date_str, format)
+        task_date = datetime.strptime(date_str, format).date()
     except ValueError:
         print("Invalid date")
         return(False)
         
-    today = datetime.today().replace(hour=0, minute=0, second=0, microsecond=0)
+    today = datetime.today().date()
 
-    if date_str > today:
+
+    if task_date > today:
         print("The date is upcomming")
         return(True)
-    elif date_str == today:
+    elif task_date == today:
         print("The date is today")
         return(True)
     else:
         print("The date is in the passt")
         return(False)
 
-    
