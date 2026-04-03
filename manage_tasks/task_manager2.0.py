@@ -62,17 +62,22 @@ def delete_task(tasks):
 
 def get_deadline():
     while True: 
-        deadline = get_input("What is the date untill the task should be done? ")
+        deadline = get_input("What is the date untill the task should be done?(in dd.mm.yyyy format) ")
         if deadline:
             if check_date.check_date(deadline):
-                return(deadline)       
+                return(deadline)
+            else:
+                if input("Would you like to try again(yes/no)").strip().casefold().capitalize() == "yes":
+                    pass
+                else:
+                    return None
         else:
-            break
+            return None
             
 
 
 
-def get_input(prompt:str):
+def get_input(prompt):
     while True:
 
         user_input = input(prompt).strip().casefold().capitalize()
@@ -100,10 +105,18 @@ def create_task(tasks):
     while proceed:
         content = get_input("What shall be the content of the task you are creating? : ")
         if not content:
-            break
+            proceed = False
         else:
-            tasks.create_task(name, content)
             break
+    while proceed:
+        deadline = get_deadline()
+        if not content:
+            proceed = False
+        else:
+            tasks.create_task(name, content, deadline)
+            break
+
+    
 
 
 def change_content(tasks):
@@ -177,13 +190,14 @@ class Tasks:
 
     
     def create_task(self, name, content, deadline, are_new_tasks = True):
-        task_dict = {""}
+        task_dict = {"name" : name,
+                     "content": content,
+                     "deadline" : deadline}
         
-        self.data["tasks"].append()
+        self.data["tasks"].append(task_dict)
         if are_new_tasks:
             self.data["information"]["amount_of_tasks"] += 1
         self.update_data()
-        
         self.save()
     
     def delete_task(self, task_to_delete):
@@ -201,7 +215,7 @@ class Tasks:
   
     
     def rename_task (self, previous_name, new_name):
-        content = self.tasks.pop(previous_name)
+        content = self.data["tasks"].pop(previous_name)
         self.create_task(new_name, content, are_more_tasks = False)
         self.update_data()  
          
@@ -213,13 +227,13 @@ class Tasks:
 
 
     def update_data(self):
-        for name, content in self.data["tasks"].items():
-            length = len(name)
+        for task in self.data["tasks"]:
+            length = len(task["name"])
             
             if length> self.data["information"]["longest_name"]:
                 self.data["information"]["longest_name"] = length
             
-            length = len(content)
+            length = len(task["content"])
 
             if length > self.data["information"]["longest_content"]:
                 self.data["information"]["longest_content"] = length
@@ -230,10 +244,25 @@ class Tasks:
         content_length = int((self.data['information']['longest_content']))
         print("-" * (name_length + content_length + 5))
 
+
+        n = 0
+        for task in self.data["tasks"]:
+            n += 1
+            
+            name = task["name"]
+            content = task["content"]
+            deadline = task["deadline"]
+
+            print(f"{n}. {name} | {content} till {deadline}")
         
-        for name, content in self.data["tasks"].items():
-            print(f"{name:<{name_length}}  | {content:>{content_length}}")
-            print("-" * (name_length + content_length + 5))
+        print("-" * (name_length + content_length + 5))
+
+     
+     
+     
+        # for name in self.data["tasks"]:
+        #     print(f"{name:<{name_length}}  | {content:>{content_length}}")
+
     
     
     def save(self):        
@@ -242,6 +271,6 @@ class Tasks:
             print("File successfuly saved.")
 
 
-# if __name__ == "__main__":
-#     main()
-print(get_deadline())
+if __name__ == "__main__":
+    main()
+# print(get_deadline())

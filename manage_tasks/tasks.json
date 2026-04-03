@@ -1,1 +1,1 @@
-{"information": {"longest_name": 22, "longest_content": 30, "amount_of_tasks": 2}, "tasks": {"Home": "Get home", "Pomit popku vladislava": "Kk"}}
+{"information": {"longest_name": 5, "longest_content": 6, "amount_of_tasks": 2}, "tasks": [{"name": "Pop", "content": "Clean", "deadline": "30.12.2026"}, {"name": "Linux", "content": "Ubuntu", "deadline": "05.05.2026"}]}
