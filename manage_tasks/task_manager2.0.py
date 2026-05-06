@@ -1,6 +1,5 @@
 import json
-# import os
-
+#import sqlite3
 
 
 
@@ -10,7 +9,6 @@ def main():
     
     tasks = Tasks()
     while True:    
-        # os.system('cls' if os.name == 'nt' else 'clear')
         
         print_menu()
 
@@ -42,8 +40,8 @@ def print_menu():
         "Stop the program",
     ]
     
-    for i in range(len(list_of_tasks)):
-        print(f"{i+1}. {list_of_tasks[i]}")
+    for i, task in enumerate(list_of_tasks):
+        print(f"{i+1}. {task}")
 
 
 def delete_task(tasks):
