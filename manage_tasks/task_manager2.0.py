@@ -248,7 +248,6 @@ class Tasks:
         n = 0
         for task in self.data["tasks"]:
             n += 1
-            
             name = task["name"]
             content = task["content"]
             deadline = task["deadline"]
